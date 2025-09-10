@@ -1,42 +1,41 @@
 import React, { useState } from 'react';
-import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
-import { auth } from '../../firebase';
 import { Link, useNavigate } from 'react-router-dom';
 import { FaGoogle } from 'react-icons/fa'; // Google icon from react-icons
-import doc from '../../assets/doc.jpg'; // Ensure the logo image is here
-import { doc as firestoreDoc, getDoc } from "firebase/firestore"; // Firestore functions
-import { db } from '../../firebase'; // Your Firestore instance
+import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from 'firebase/auth'; // Firebase Auth functions
+import { auth } from '../../firebase';  // Import auth from firebase.js
+import doc from '../../assets/doc.jpg';  // Placeholder for background image
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [passwordVisible, setPasswordVisible] = useState(false);
-  const navigate = useNavigate();
+  const navigate = useNavigate(); // Use navigate for redirection
 
+  // Handle email/password login
   const handleLogin = async (e) => {
     e.preventDefault();
+
     try {
+      // Sign in using email and password
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
-      
-      // Define admin emails
-      const ADMIN_EMAILS = [
-        'admin@medease.com',
-        'healthcare@medease.com',
-        'provider@medease.com'
-      ];
-      
-      // Redirect based on user role
-      if (ADMIN_EMAILS.includes(user.email)) {
-        navigate('/dashboard');
-      } else {
-        navigate('/user');
-
-      }
+      // If user exists, navigate to landing page (or any page you prefer)
+      navigate('/landing');
     } catch (error) {
-      setError("Invalid credentials or user doesn't exist. Sign up first.");
+      // Log the error to the console to understand more about the error
+      console.error("Error code: ", error.code);  // Log error code
+      console.error("Error message: ", error.message);  // Log error message
+
+      // Handle Firebase errors more specifically
+      if (error.code === 'auth/user-not-found') {
+        setError("User not found. Please sign up first.");
+      } else if (error.code === 'auth/wrong-password') {
+        setError("Incorrect password. Please try again.");
+      } else {
+        setError("An error occurred. Please try again.");
+      }
     }
   };
 
@@ -44,26 +43,14 @@ const Login = () => {
   const handleGoogleLogin = async () => {
     const provider = new GoogleAuthProvider();
     try {
-
-      const userCredential = await signInWithPopup(auth, provider);
-      const user = userCredential.user;
-      
-      // Define admin emails
-      const ADMIN_EMAILS = [
-        'admin@medease.com',
-        'healthcare@medease.com',
-        'provider@medease.com'
-      ];
-      
-      // Redirect based on user role
-      if (ADMIN_EMAILS.includes(user.email)) {
-        navigate('/dashboard');
-      } else {
-        navigate('/user');
-
-      }
+      // Sign in with Google
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+      // Handle successful login, you can navigate to the landing page
+      navigate('/landing');
     } catch (error) {
-      setError("Error logging in with Google. Please try again.");
+      console.error("Error during Google login: ", error.message);
+      setError("Failed to log in with Google. Please try again.");
     }
   };
 
@@ -73,7 +60,7 @@ const Login = () => {
       <div className="hidden md:block w-1/2 h-screen relative">
         <img
           src={doc}
-          alt="Background"
+          alt="doc"
           className="absolute inset-0 w-full h-full object-cover"
         />
       </div>
@@ -81,7 +68,7 @@ const Login = () => {
       {/* Right Side: Login Form */}
       <div className="w-full md:w-1/2 flex items-center justify-center p-8 bg-gray-100">
         <div className="w-full max-w-md bg-white p-6 rounded-lg shadow-lg">
-          <h1 className="text-2xl font-bold text-indigo-600 mb-6">MedEase Login</h1>
+          <h1 className="text-2xl font-bold text-indigo-600 mb-6">MedeSuit Login</h1>
 
           {error && <p className="text-red-500 text-center mb-4">{error}</p>}
 
@@ -147,7 +134,7 @@ const Login = () => {
 
           <div className="mt-4">
             <button
-              onClick={handleGoogleLogin}
+              onClick={handleGoogleLogin} // Correctly references the Google login function
               className="w-full bg-gray-500 text-white py-3 rounded-lg hover:bg-gray-600 flex justify-center items-center"
             >
               <FaGoogle className="mr-2" />
